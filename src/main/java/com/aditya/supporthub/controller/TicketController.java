@@ -20,160 +20,195 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/tickets")
 public class TicketController {
 
-private final TicketService ticketService;
+    private final TicketService ticketService;
 
-public TicketController(TicketService ticketService) {
-    this.ticketService = ticketService;
-}
+    // Constructor Injection
+    public TicketController(TicketService ticketService) {
+        this.ticketService = ticketService;
+    }
 
-// Create a new ticket
-@PostMapping
-public ResponseEntity<TicketResponse> createTicket(
-        @Valid @RequestBody CreateTicketRequest request,
-        Authentication authentication) {
+    // =====================================================
+    // 1. CREATE TICKET - AUTHENTICATED USER
+    // =====================================================
 
-    String userEmail = authentication.getName();
+    @PostMapping
+    public ResponseEntity<TicketResponse> createTicket(
+            @Valid @RequestBody CreateTicketRequest request,
+            Authentication authentication) {
 
-    TicketResponse ticket = ticketService.createTicket(
-            request.getTitle(),
-            request.getDescription(),
-            request.getCategory(),
-            userEmail
-    );
+        String userEmail = authentication.getName();
 
-    return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(ticket);
-}
+        TicketResponse ticket = ticketService.createTicket(
+                request.getTitle(),
+                request.getDescription(),
+                request.getCategory(),
+                request.getPriority(),
+                userEmail
+        );
 
-// Get tickets created by the logged-in customer
-@GetMapping("/my")
-public ResponseEntity<List<TicketResponse>> getMyTickets(
-        Authentication authentication) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ticket);
+    }
 
-    String userEmail = authentication.getName();
+    // =====================================================
+    // 2. GET MY TICKETS
+    // =====================================================
 
-    return ResponseEntity.ok(
-            ticketService.getMyTickets(userEmail)
-    );
-}
+    @GetMapping("/my")
+    public ResponseEntity<List<TicketResponse>> getMyTickets(
+            Authentication authentication) {
 
-// Get all tickets - AGENT and ADMIN only
-@PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
-@GetMapping
-public ResponseEntity<List<TicketResponse>> getAllTickets() {
+        String userEmail = authentication.getName();
 
-    return ResponseEntity.ok(
-            ticketService.getAllTickets()
-    );
-}
+        List<TicketResponse> tickets =
+                ticketService.getMyTickets(userEmail);
 
-// Get tickets assigned to the logged-in Agent
-@PreAuthorize("hasRole('AGENT')")
-@GetMapping("/assigned")
-public ResponseEntity<List<TicketResponse>> getAssignedTickets(
-        Authentication authentication) {
+        return ResponseEntity.ok(tickets);
+    }
 
-    String agentEmail = authentication.getName();
+    // =====================================================
+    // 3. GET ALL TICKETS - AGENT AND ADMIN
+    // =====================================================
 
-    return ResponseEntity.ok(
-            ticketService.getAssignedTickets(agentEmail)
-    );
-}
+    @PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
+    @GetMapping
+    public ResponseEntity<List<TicketResponse>> getAllTickets() {
 
-// Get all unassigned tickets - ADMIN only
-@PreAuthorize("hasRole('ADMIN')")
-@GetMapping("/unassigned")
-public ResponseEntity<List<TicketResponse>> getUnassignedTickets() {
+        List<TicketResponse> tickets =
+                ticketService.getAllTickets();
 
-    return ResponseEntity.ok(
-            ticketService.getUnassignedTickets()
-    );
-}
+        return ResponseEntity.ok(tickets);
+    }
 
-// Assign a ticket to an Agent - ADMIN only
-@PreAuthorize("hasRole('ADMIN')")
-@PatchMapping("/{id}/assign/{agentId}")
-public ResponseEntity<TicketResponse> assignTicketToAgent(
-        @PathVariable Long id,
-        @PathVariable Long agentId,
-        Authentication authentication) {
+    // =====================================================
+    // 4. GET ASSIGNED TICKETS - AGENT ONLY
+    // =====================================================
 
-    String userEmail = authentication.getName();
+    @PreAuthorize("hasRole('AGENT')")
+    @GetMapping("/assigned")
+    public ResponseEntity<List<TicketResponse>> getAssignedTickets(
+            Authentication authentication) {
 
-    TicketResponse assignedTicket =
-            ticketService.assignTicketToAgent(
-                    id,
-                    agentId,
-                    userEmail
-            );
+        String agentEmail = authentication.getName();
 
-    return ResponseEntity.ok(assignedTicket);
-}
+        List<TicketResponse> tickets =
+                ticketService.getAssignedTickets(agentEmail);
 
-// Get a ticket by ID
-@GetMapping("/{id}")
-public ResponseEntity<TicketResponse> getTicketById(
-        @PathVariable Long id,
-        Authentication authentication) {
+        return ResponseEntity.ok(tickets);
+    }
 
-    String userEmail = authentication.getName();
+    // =====================================================
+    // 5. GET UNASSIGNED TICKETS - ADMIN ONLY
+    // =====================================================
 
-    return ResponseEntity.ok(
-            ticketService.getTicketById(id, userEmail)
-    );
-}
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/unassigned")
+    public ResponseEntity<List<TicketResponse>> getUnassignedTickets() {
 
-// Update ticket status - AGENT and ADMIN only
-@PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
-@PatchMapping("/{id}/status")
-public ResponseEntity<TicketResponse> updateTicketStatus(
-        @PathVariable Long id,
-        @Valid @RequestBody UpdateTicketStatusRequest request,
-        Authentication authentication) {
+        List<TicketResponse> tickets =
+                ticketService.getUnassignedTickets();
 
-    String userEmail = authentication.getName();
+        return ResponseEntity.ok(tickets);
+    }
 
-    TicketResponse updatedTicket =
-            ticketService.updateTicketStatus(
-                    id,
-                    request.getStatus(),
-                    userEmail
-            );
+    // =====================================================
+    // 6. ASSIGN TICKET TO AGENT - ADMIN ONLY
+    // =====================================================
 
-    return ResponseEntity.ok(updatedTicket);
-}
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/assign/{agentId}")
+    public ResponseEntity<TicketResponse> assignTicketToAgent(
+            @PathVariable Long id,
+            @PathVariable Long agentId,
+            Authentication authentication) {
 
-// Update ticket priority - AGENT and ADMIN only
-@PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
-@PatchMapping("/{id}/priority")
-public ResponseEntity<TicketResponse> updateTicketPriority(
-        @PathVariable Long id,
-        @Valid @RequestBody UpdateTicketPriorityRequest request,
-        Authentication authentication) {
+        String adminEmail = authentication.getName();
 
-    String userEmail = authentication.getName();
+        TicketResponse assignedTicket =
+                ticketService.assignTicketToAgent(
+                        id,
+                        agentId,
+                        adminEmail
+                );
 
-    TicketResponse updatedTicket =
-            ticketService.updateTicketPriority(
-                    id,
-                    request.getPriority(),
-                    userEmail
-            );
+        return ResponseEntity.ok(assignedTicket);
+    }
 
-    return ResponseEntity.ok(updatedTicket);
-}
+    // =====================================================
+    // 7. GET TICKET BY ID
+    // =====================================================
 
-// Delete a ticket - ADMIN only
-@PreAuthorize("hasRole('ADMIN')")
-@DeleteMapping("/{id}")
-public ResponseEntity<Void> deleteTicket(
-        @PathVariable Long id) {
+    @GetMapping("/{id}")
+    public ResponseEntity<TicketResponse> getTicketById(
+            @PathVariable Long id,
+            Authentication authentication) {
 
-    ticketService.deleteTicket(id);
+        String userEmail = authentication.getName();
 
-    return ResponseEntity.noContent().build();
-}
+        TicketResponse ticket =
+                ticketService.getTicketById(id, userEmail);
 
+        return ResponseEntity.ok(ticket);
+    }
 
+    // =====================================================
+    // 8. UPDATE TICKET STATUS - AGENT AND ADMIN
+    // =====================================================
+
+    @PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TicketResponse> updateTicketStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTicketStatusRequest request,
+            Authentication authentication) {
+
+        String userEmail = authentication.getName();
+
+        TicketResponse updatedTicket =
+                ticketService.updateTicketStatus(
+                        id,
+                        request.getStatus(),
+                        userEmail
+                );
+
+        return ResponseEntity.ok(updatedTicket);
+    }
+
+    // =====================================================
+    // 9. UPDATE TICKET PRIORITY - AGENT AND ADMIN
+    // =====================================================
+
+    @PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
+    @PatchMapping("/{id}/priority")
+    public ResponseEntity<TicketResponse> updateTicketPriority(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTicketPriorityRequest request,
+            Authentication authentication) {
+
+        String userEmail = authentication.getName();
+
+        TicketResponse updatedTicket =
+                ticketService.updateTicketPriority(
+                        id,
+                        request.getPriority(),
+                        userEmail
+                );
+
+        return ResponseEntity.ok(updatedTicket);
+    }
+
+    // =====================================================
+    // 10. DELETE TICKET - ADMIN ONLY
+    // =====================================================
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTicket(
+            @PathVariable Long id) {
+
+        ticketService.deleteTicket(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

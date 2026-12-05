@@ -59,6 +59,12 @@ public class Ticket {
     @Column
     private Double aiConfidence;
 
+    @Column
+    private String aiSentiment;
+
+    @Column
+    private Boolean aiEscalated;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
@@ -174,6 +180,24 @@ public class Ticket {
 
     public void setAiConfidence(Double aiConfidence) {
         this.aiConfidence = aiConfidence;
+    }
+
+    // AI Sentiment
+    public String getAiSentiment() {
+        return aiSentiment;
+    }
+
+    public void setAiSentiment(String aiSentiment) {
+        this.aiSentiment = aiSentiment;
+    }
+
+    // AI Escalated
+    public Boolean getAiEscalated() {
+        return aiEscalated;
+    }
+
+    public void setAiEscalated(Boolean aiEscalated) {
+        this.aiEscalated = aiEscalated;
     }
 
     // Created At

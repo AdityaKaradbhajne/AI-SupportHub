@@ -36,21 +36,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain)
             throws ServletException, IOException {
-    	
-    	System.out.println(
-    		    "JWT FILTER EXECUTED: " + request.getRequestURI()
-    		);
 
         String authorizationHeader =
                 request.getHeader("Authorization");
-        
-        System.out.println(
-                "AUTHORIZATION HEADER PRESENT: "
-                + (authorizationHeader != null)
-        );
-        
-        logger.debug("Authorization header present: {}",
-                authorizationHeader != null);
 
         // Check whether the Authorization header exists
         if (authorizationHeader == null
@@ -71,14 +59,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            
-            System.out.println("JWT TOKEN VALIDATION SUCCESSFUL");
 
             String email = claims.getSubject();
             String role = claims.get("role", String.class);
-            
-            System.out.println("JWT EMAIL: " + email);
-            System.out.println("JWT ROLE: " + role);
 
             if (email == null || email.isBlank()
                     || role == null || role.isBlank()) {
@@ -114,10 +97,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.clearContext();
 
-            System.out.println(
-                    "JWT TOKEN VALIDATION FAILED: "
-                    + exception.getClass().getSimpleName()
-            );
+            // Expired or invalid tokens are normal, so this stays at debug level
+            logger.debug("JWT validation failed for {}: {}",
+                    request.getRequestURI(),
+                    exception.getClass().getSimpleName());
         }
 
         filterChain.doFilter(request, response);

@@ -20,7 +20,9 @@ public record TicketResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         Double aiConfidence,
-        String aiSuggestedResponse
+        String aiSuggestedResponse,
+        String aiSentiment,
+        Boolean aiEscalated
 ) {
 
     public static TicketResponse fromEntity(Ticket ticket) {
@@ -67,7 +69,9 @@ public record TicketResponse(
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
                 ticket.getAiConfidence(),
-                ticket.getAiSuggestedResponse()
+                ticket.getAiSuggestedResponse(),
+                ticket.getAiSentiment(),
+                ticket.getAiEscalated()
         );
     }
 }

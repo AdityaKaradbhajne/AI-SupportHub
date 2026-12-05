@@ -2,10 +2,12 @@ package com.aditya.supporthub.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aditya.supporthub.dto.AiAnalysisResponse;
 import com.aditya.supporthub.dto.TicketResponse;
 import com.aditya.supporthub.entity.Ticket;
 import com.aditya.supporthub.entity.TicketCategory;
@@ -26,19 +28,22 @@ private final UserRepository userRepository;
 private final TicketCommentRepository ticketCommentRepository;
 private final TicketHistoryService ticketHistoryService;
 private final TicketAccessService ticketAccessService;
+private final AiClient aiClient;
 
 public TicketService(
         TicketRepository ticketRepository,
         UserRepository userRepository,
         TicketCommentRepository ticketCommentRepository,
         TicketHistoryService ticketHistoryService,
-        TicketAccessService ticketAccessService) {
+        TicketAccessService ticketAccessService,
+        AiClient aiClient) {
 
     this.ticketRepository = ticketRepository;
     this.userRepository = userRepository;
     this.ticketCommentRepository = ticketCommentRepository;
     this.ticketHistoryService = ticketHistoryService;
     this.ticketAccessService = ticketAccessService;
+    this.aiClient = aiClient;
 }
 
 // Create a new ticket
@@ -54,6 +59,9 @@ public TicketResponse createTicket(
     User user = userRepository.findByEmail(userEmail)
             .orElseThrow(() ->
                     new ResourceNotFoundException("User not found"));
+
+    // Ask the AI service first (short timeout, never throws)
+    Optional<AiAnalysisResponse> ai = aiClient.analyze(title, description);
 
     // Create new ticket
     Ticket ticket = new Ticket();
@@ -71,6 +79,24 @@ public TicketResponse createTicket(
     ticket.setCreatedBy(user);
     ticket.setAssignedTo(null);
 
+    // Apply AI analysis (if the AI service responded)
+    boolean raisedByAi = false;
+    TicketPriority originalPriority = priority;
+
+    if (ai.isPresent()) {
+        AiAnalysisResponse a = ai.get();
+
+        ticket.setAiSuggestedResponse(a.reply());
+        ticket.setAiConfidence(a.confidence());
+        ticket.setAiSentiment(a.sentiment());
+        ticket.setAiEscalated(a.escalate());
+
+        if (a.escalate() && priority != TicketPriority.CRITICAL) {
+            ticket.setPriority(TicketPriority.CRITICAL);
+            raisedByAi = true;
+        }
+    }
+
     // Save ticket in database
     Ticket savedTicket = ticketRepository.save(ticket);
 
@@ -82,6 +108,17 @@ public TicketResponse createTicket(
             null,
             "Ticket created"
     );
+
+    // Record AI escalation in history
+    if (raisedByAi) {
+        ticketHistoryService.recordHistory(
+                savedTicket,
+                user,
+                "AI_PRIORITY_RAISED",
+                originalPriority != null ? originalPriority.name() : null,
+                "CRITICAL"
+        );
+    }
 
     return TicketResponse.fromEntity(savedTicket);
 }

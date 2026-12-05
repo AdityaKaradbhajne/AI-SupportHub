@@ -1,7 +1,10 @@
 package com.aditya.supporthub.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -9,11 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.aditya.supporthub.dto.AiAnalysisResponse;
 import com.aditya.supporthub.dto.TicketResponse;
+import com.aditya.supporthub.entity.Role;
 import com.aditya.supporthub.entity.Ticket;
 import com.aditya.supporthub.entity.TicketCategory;
 import com.aditya.supporthub.entity.TicketPriority;
 import com.aditya.supporthub.entity.TicketStatus;
 import com.aditya.supporthub.entity.User;
+import com.aditya.supporthub.exception.ConflictException;
 import com.aditya.supporthub.exception.ForbiddenException;
 import com.aditya.supporthub.exception.ResourceNotFoundException;
 import com.aditya.supporthub.repository.TicketCommentRepository;
@@ -29,6 +34,7 @@ private final TicketCommentRepository ticketCommentRepository;
 private final TicketHistoryService ticketHistoryService;
 private final TicketAccessService ticketAccessService;
 private final AiClient aiClient;
+private final TicketAttachmentService ticketAttachmentService;
 
 public TicketService(
         TicketRepository ticketRepository,
@@ -36,7 +42,8 @@ public TicketService(
         TicketCommentRepository ticketCommentRepository,
         TicketHistoryService ticketHistoryService,
         TicketAccessService ticketAccessService,
-        AiClient aiClient) {
+        AiClient aiClient,
+        TicketAttachmentService ticketAttachmentService) {
 
     this.ticketRepository = ticketRepository;
     this.userRepository = userRepository;
@@ -44,6 +51,7 @@ public TicketService(
     this.ticketHistoryService = ticketHistoryService;
     this.ticketAccessService = ticketAccessService;
     this.aiClient = aiClient;
+    this.ticketAttachmentService = ticketAttachmentService;
 }
 
 // Create a new ticket
@@ -164,10 +172,11 @@ public TicketResponse updateTicketStatus(
         TicketStatus status,
         String userEmail) {
 
-    Ticket ticket = ticketRepository.findById(id)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "Ticket not found with id: " + id));
+    // Only an ADMIN or the assigned AGENT may change this ticket
+    Ticket ticket = ticketAccessService.validateTicketManageAccess(
+            id,
+            userEmail
+    );
 
     User changedBy = userRepository.findByEmail(userEmail)
             .orElseThrow(() ->
@@ -202,10 +211,11 @@ public TicketResponse updateTicketPriority(
         TicketPriority priority,
         String userEmail) {
 
-    Ticket ticket = ticketRepository.findById(id)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "Ticket not found with id: " + id));
+    // Only an ADMIN or the assigned AGENT may change this ticket
+    Ticket ticket = ticketAccessService.validateTicketManageAccess(
+            id,
+            userEmail
+    );
 
     User changedBy = userRepository.findByEmail(userEmail)
             .orElseThrow(() ->
@@ -320,7 +330,111 @@ public List<TicketResponse> getUnassignedTickets() {
             .toList();
 }
 
-// Delete a ticket and its associated comments
+// Agent work queue: unassigned tickets plus the agent's own active tickets,
+// most urgent first (CRITICAL to LOW), oldest first inside the same priority
+@Transactional(readOnly = true)
+public List<TicketResponse> getAgentQueue(String agentEmail) {
+
+    User agent = userRepository.findByEmail(agentEmail)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Agent not found"));
+
+    if (agent.getRole() != Role.AGENT) {
+        throw new ForbiddenException(
+                "Only Agents can view the ticket queue");
+    }
+
+    Map<Long, Ticket> queue = new LinkedHashMap<>();
+
+    for (Ticket ticket : ticketRepository.findByAssignedToIsNull()) {
+        queue.put(ticket.getId(), ticket);
+    }
+
+    for (Ticket ticket : ticketRepository.findByAssignedToEmail(agentEmail)) {
+        queue.put(ticket.getId(), ticket);
+    }
+
+    return queue.values()
+            .stream()
+            .filter(ticket ->
+                    ticket.getStatus() != TicketStatus.CLOSED
+                    && ticket.getStatus() != TicketStatus.RESOLVED)
+            .sorted(
+                    Comparator
+                            .comparingInt((Ticket ticket) ->
+                                    ticket.getPriority() == null
+                                            ? -1
+                                            : ticket.getPriority().ordinal())
+                            .reversed()
+                            .thenComparing(
+                                    Ticket::getCreatedAt,
+                                    Comparator.nullsLast(
+                                            Comparator.<LocalDateTime>naturalOrder())))
+            .map(TicketResponse::fromEntity)
+            .toList();
+}
+
+// An Agent claims an unassigned ticket (atomic, so two agents cannot both win)
+@Transactional
+public TicketResponse claimTicket(Long ticketId, String agentEmail) {
+
+    User agent = userRepository.findByEmail(agentEmail)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Agent not found"));
+
+    if (agent.getRole() != Role.AGENT) {
+        throw new ForbiddenException("Only Agents can claim tickets");
+    }
+
+    Ticket existing = ticketRepository.findById(ticketId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Ticket not found with id: " + ticketId));
+
+    if (existing.getAssignedTo() != null) {
+
+        // Claiming your own ticket again is harmless
+        if (existing.getAssignedTo().getId().equals(agent.getId())) {
+            return TicketResponse.fromEntity(existing);
+        }
+
+        throw new ConflictException(
+                "This ticket is already assigned to another agent");
+    }
+
+    int updated = ticketRepository.claimIfUnassigned(
+            ticketId,
+            agent,
+            LocalDateTime.now()
+    );
+
+    if (updated == 0) {
+        throw new ConflictException(
+                "This ticket was just claimed by another agent");
+    }
+
+    // Reload both entities because the bulk update clears the persistence context
+    Ticket claimed = ticketRepository.findById(ticketId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Ticket not found with id: " + ticketId));
+
+    User claimedBy = userRepository.findByEmail(agentEmail)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Agent not found"));
+
+    ticketHistoryService.recordHistory(
+            claimed,
+            claimedBy,
+            "AGENT_ASSIGNED",
+            "Unassigned",
+            claimedBy.getEmail()
+    );
+
+    return TicketResponse.fromEntity(claimed);
+}
+
+// Delete a ticket together with its comments, history and attachments
 @Transactional
 public void deleteTicket(Long id) {
 
@@ -329,8 +443,10 @@ public void deleteTicket(Long id) {
                     new ResourceNotFoundException(
                             "Ticket not found with id: " + id));
 
-    // Delete comments before deleting the ticket
+    // Delete everything that references the ticket before deleting it
     ticketCommentRepository.deleteByTicketId(id);
+    ticketHistoryService.deleteByTicketId(id);
+    ticketAttachmentService.deleteAllForTicket(id);
 
     // Delete the ticket
     ticketRepository.delete(ticket);

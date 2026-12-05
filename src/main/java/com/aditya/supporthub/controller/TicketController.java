@@ -68,10 +68,10 @@ public class TicketController {
     }
 
     // =====================================================
-    // 3. GET ALL TICKETS - AGENT AND ADMIN
+    // 3. GET ALL TICKETS - ADMIN ONLY
     // =====================================================
 
-    @PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<TicketResponse>> getAllTickets() {
 
@@ -133,6 +133,42 @@ public class TicketController {
                 );
 
         return ResponseEntity.ok(assignedTicket);
+    }
+
+    // =====================================================
+    // 6A. AGENT QUEUE - AGENT ONLY
+    // Unassigned tickets plus the agent's own active tickets
+    // =====================================================
+
+    @PreAuthorize("hasRole('AGENT')")
+    @GetMapping("/queue")
+    public ResponseEntity<List<TicketResponse>> getAgentQueue(
+            Authentication authentication) {
+
+        String agentEmail = authentication.getName();
+
+        List<TicketResponse> tickets =
+                ticketService.getAgentQueue(agentEmail);
+
+        return ResponseEntity.ok(tickets);
+    }
+
+    // =====================================================
+    // 6B. CLAIM TICKET - AGENT ONLY
+    // =====================================================
+
+    @PreAuthorize("hasRole('AGENT')")
+    @PatchMapping("/{id}/claim")
+    public ResponseEntity<TicketResponse> claimTicket(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String agentEmail = authentication.getName();
+
+        TicketResponse claimedTicket =
+                ticketService.claimTicket(id, agentEmail);
+
+        return ResponseEntity.ok(claimedTicket);
     }
 
     // =====================================================

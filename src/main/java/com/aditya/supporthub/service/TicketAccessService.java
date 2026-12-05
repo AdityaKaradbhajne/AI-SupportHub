@@ -89,5 +89,50 @@ public Ticket validateTicketAccess(
             "You are not allowed to access this ticket");
 }
 
+// Write access (status / priority changes): ADMIN, or the AGENT the ticket is assigned to
+@Transactional(readOnly = true)
+public Ticket validateTicketManageAccess(
+        Long ticketId,
+        String userEmail) {
+
+    Ticket ticket = ticketRepository.findById(ticketId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Ticket not found with id: " + ticketId));
+
+    if (userEmail == null || userEmail.isBlank()) {
+        throw new ForbiddenException(
+                "You are not allowed to modify this ticket");
+    }
+
+    User user = userRepository.findByEmail(userEmail)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
+
+    if (user.getRole() == null) {
+        throw new ForbiddenException("User role not found");
+    }
+
+    String role = user.getRole().name();
+
+    if ("ADMIN".equals(role)) {
+        return ticket;
+    }
+
+    if ("AGENT".equals(role)) {
+        if (ticket.getAssignedTo() != null
+                && ticket.getAssignedTo().getEmail() != null
+                && ticket.getAssignedTo().getEmail()
+                        .equalsIgnoreCase(userEmail)) {
+            return ticket;
+        }
+
+        throw new ForbiddenException(
+                "Claim this ticket before modifying it");
+    }
+
+    throw new ForbiddenException(
+            "You are not allowed to modify this ticket");
+}
 
 }

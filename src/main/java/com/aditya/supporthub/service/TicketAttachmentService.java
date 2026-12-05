@@ -240,6 +240,29 @@ public void delete(
     }
 }
 
+@Transactional
+public void deleteAllForTicket(Long ticketId) {
+
+    List<TicketAttachment> attachments = attachmentRepository
+            .findByTicketIdOrderByUploadedAtDesc(ticketId);
+
+    for (TicketAttachment attachment : attachments) {
+        try {
+            Path filePath = storageDirectory
+                    .resolve(attachment.getStoredFileName())
+                    .normalize();
+
+            if (filePath.startsWith(storageDirectory)) {
+                Files.deleteIfExists(filePath);
+            }
+        } catch (IOException ignored) {
+            // A missing or locked file must not block deleting the ticket.
+        }
+    }
+
+    attachmentRepository.deleteAll(attachments);
+}
+
 private Ticket getTicket(Long ticketId) {
     return ticketRepository.findById(ticketId)
             .orElseThrow(() -> new ResponseStatusException(

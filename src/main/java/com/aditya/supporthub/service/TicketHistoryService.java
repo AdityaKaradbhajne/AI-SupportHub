@@ -49,6 +49,13 @@ public TicketHistory recordHistory(
     return ticketHistoryRepository.save(history);
 }
 
+// Delete all history rows of a ticket (used when a ticket is deleted)
+@Transactional
+public void deleteByTicketId(Long ticketId) {
+
+    ticketHistoryRepository.deleteByTicketId(ticketId);
+}
+
 // Convert entity into DTO
 private TicketHistoryResponse convertToResponse(
         TicketHistory history) {

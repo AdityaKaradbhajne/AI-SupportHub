@@ -1,30 +1,32 @@
-# ========================================
-# SupportHub Application Configuration
-# ========================================
-
 spring.application.name=SupportHub
 
-
-# ========================================
-# PostgreSQL Database
-# ========================================
-
+# PostgreSQL (set DB_PASSWORD as an environment variable)
 spring.datasource.url=jdbc:postgresql://localhost:5432/supporthub
 spring.datasource.username=postgres
-spring.datasource.password=YOUR_POSTGRES_PASSWORD
+spring.datasource.password=${DB_PASSWORD}
 
-
-# ========================================
 # JPA / Hibernate
-# ========================================
-
 spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+spring.jpa.show-sql=false
 spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.open-in-view=false
 
-
-# ========================================
 # Server
-# ========================================
-
 server.port=8080
+
+# JWT (set JWT_SECRET as an environment variable, at least 32 characters)
+jwt.secret=${JWT_SECRET}
+
+# Logging
+logging.level.org.springframework.security=INFO
+
+# Ticket attachments
+spring.servlet.multipart.max-file-size=5MB
+spring.servlet.multipart.max-request-size=6MB
+app.upload.dir=uploads/ticket-attachments
+
+# AI service (FastAPI)
+app.ai.base-url=http://localhost:8001
+app.ai.timeout-ms=5000
+
+spring.jackson.deserialization.fail-on-unknown-properties=true

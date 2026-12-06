@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Dashboard | SupportHub</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/agent-dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Support<span>Hub</span></h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="agent-dashboard.html" class="nav-link active">Ticket Queue</a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">Logout</button>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Agent Dashboard</h1>
+                <p>
+                    Welcome back, <span id="agentName">Agent</span>!
+                    Most urgent tickets are shown first.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar" id="profileAvatar">A</div>
+                <span id="agentEmail">Loading...</span>
+            </div>
+
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <h3>In Queue</h3>
+                <p id="statQueue">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Unclaimed</h3>
+                <p id="statUnclaimed">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>My Active Tickets</h3>
+                <p id="statMine">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Critical</h3>
+                <p id="statCritical">--</p>
+            </div>
+
+        </section>
+
+        <!-- Queue -->
+        <section class="tickets-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Ticket Queue</h2>
+                    <p>Claim a ticket to reply, change its status or priority.</p>
+                </div>
+
+                <button type="button" class="primary-button" id="refreshButton">
+                    Refresh
+                </button>
+
+            </div>
+
+            <div class="tab-bar" id="tabBar">
+                <button type="button" class="tab active" data-tab="all">All in queue</button>
+                <button type="button" class="tab" data-tab="unclaimed">Unclaimed</button>
+                <button type="button" class="tab" data-tab="mine">My tickets</button>
+                <button type="button" class="tab" data-tab="done">Resolved / Closed</button>
+            </div>
+
+            <div class="tickets-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>AI</th>
+                            <th>Status</th>
+                            <th>Assigned</th>
+                            <th>Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketTableBody">
+                        <tr><td colspan="8">Loading tickets...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Ticket details drawer -->
+<div id="drawerOverlay" class="drawer-overlay hidden"></div>
+
+<aside id="drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+        <h2 id="drawerTitle">Ticket</h2>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Close">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+</aside>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/agent-dashboard.js"></script>
+
+</body>
+</html>

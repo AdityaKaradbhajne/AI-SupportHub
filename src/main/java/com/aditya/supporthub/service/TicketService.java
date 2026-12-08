@@ -128,7 +128,14 @@ public TicketResponse createTicket(
         );
     }
 
-    return TicketResponse.fromEntity(savedTicket);
+    TicketResponse created = TicketResponse.fromEntity(savedTicket);
+
+    // Customers do not see the AI analysis
+    if (user.getRole() == Role.CUSTOMER) {
+        return created.withoutAiDetails();
+    }
+
+    return created;
 }
 
 // Get all tickets
@@ -148,6 +155,7 @@ public List<TicketResponse> getMyTickets(String userEmail) {
     return ticketRepository.findByCreatedByEmail(userEmail)
             .stream()
             .map(TicketResponse::fromEntity)
+            .map(TicketResponse::withoutAiDetails)
             .toList();
 }
 
@@ -162,7 +170,18 @@ public TicketResponse getTicketById(
             userEmail
     );
 
-    return TicketResponse.fromEntity(ticket);
+    TicketResponse response = TicketResponse.fromEntity(ticket);
+
+    User requester = userRepository.findByEmail(userEmail)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
+
+    // Customers do not see the AI analysis
+    if (requester.getRole() == Role.CUSTOMER) {
+        return response.withoutAiDetails();
+    }
+
+    return response;
 }
 
 // Update ticket status

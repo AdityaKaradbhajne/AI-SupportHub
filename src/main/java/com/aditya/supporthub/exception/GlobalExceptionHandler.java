@@ -128,6 +128,28 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
+    // Handle failed logins (wrong email or password)
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(
+            InvalidCredentialsException exception,
+            HttpServletRequest request) {
+
+        // A wrong password is normal user behaviour, so no stack trace is logged
+        logger.warn("Failed login attempt on {}", request.getRequestURI());
+
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI(),
+                null
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+
     // Handle conflicts (for example, a ticket that is already claimed)
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflictException(

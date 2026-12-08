@@ -4,6 +4,9 @@ import com.aditya.supporthub.dto.LoginRequest;
 import com.aditya.supporthub.dto.RegisterRequest;
 import com.aditya.supporthub.entity.Role;
 import com.aditya.supporthub.entity.User;
+import com.aditya.supporthub.exception.ConflictException;
+import com.aditya.supporthub.exception.InvalidCredentialsException;
+import com.aditya.supporthub.exception.ResourceNotFoundException;
 import com.aditya.supporthub.repository.UserRepository;
 import com.aditya.supporthub.security.JwtService;
 
@@ -32,7 +35,7 @@ public class AuthService {
     public User registerUser(RegisterRequest request) {
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email is already registered");
+            throw new ConflictException("Email is already registered");
         }
 
         User user = new User();
@@ -57,7 +60,7 @@ public class AuthService {
         User user = userRepository
                 .findByEmail(request.getEmail())
                 .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password")
+                        new InvalidCredentialsException("Invalid email or password")
                 );
 
         // Verify password
@@ -67,7 +70,7 @@ public class AuthService {
         );
 
         if (!passwordMatches) {
-            throw new RuntimeException("Invalid email or password");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
         // Generate JWT token
@@ -87,7 +90,7 @@ public class AuthService {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found")
+                        new ResourceNotFoundException("User not found")
                 );
 
         // Encode the new password using BCrypt

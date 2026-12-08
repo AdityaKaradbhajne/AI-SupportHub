@@ -25,6 +25,32 @@ public record TicketResponse(
         Boolean aiEscalated
 ) {
 
+    // Copy of this response without the AI fields.
+    // Customers must not see the AI analysis or the AI draft reply,
+    // because agents review the draft before anything is sent.
+    public TicketResponse withoutAiDetails() {
+        return new TicketResponse(
+                id,
+                title,
+                description,
+                category,
+                status,
+                priority,
+                createdById,
+                createdByName,
+                createdByEmail,
+                assignedToId,
+                assignedToName,
+                assignedToEmail,
+                createdAt,
+                updatedAt,
+                null,
+                null,
+                null,
+                null
+        );
+    }
+
     public static TicketResponse fromEntity(Ticket ticket) {
 
         Long createdById = null;

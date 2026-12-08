@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SupportHub</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Support<span>Hub</span></h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="admin-dashboard.html" class="nav-link active">Overview</a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">Logout</button>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>
+                    Welcome back, <span id="adminName">Admin</span>!
+                    Assign tickets, track the workload and manage every ticket.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar" id="profileAvatar">A</div>
+                <span id="adminEmail">Loading...</span>
+            </div>
+
+        </header>
+
+        <!-- Summary cards -->
+        <section class="stats-container admin-stats">
+
+            <div class="stat-card">
+                <h3>Total Tickets</h3>
+                <p id="sTotal">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Unassigned</h3>
+                <p id="sUnassigned">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>AI Escalated</h3>
+                <p id="sEscalated">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Open</h3>
+                <p id="sOpen">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <p id="sProgress">--</p>
+            </div>
+
+        </section>
+
+        <!-- Breakdown -->
+        <section class="breakdown-grid">
+
+            <div class="panel">
+                <h2>Tickets by priority</h2>
+                <div id="priorityBars"></div>
+            </div>
+
+            <div class="panel">
+                <h2>Tickets by status</h2>
+                <div id="statusBars"></div>
+            </div>
+
+        </section>
+
+        <!-- All tickets -->
+        <section class="tickets-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>All Tickets</h2>
+                    <p id="countText">Loading...</p>
+                </div>
+
+                <button type="button" class="primary-button" id="refreshButton">Refresh</button>
+
+            </div>
+
+            <div class="filter-bar">
+
+                <input type="search" id="filterSearch" placeholder="Search by ID, title or customer">
+
+                <select id="filterStatus">
+                    <option value="">All statuses</option>
+                </select>
+
+                <select id="filterPriority">
+                    <option value="">All priorities</option>
+                </select>
+
+                <label class="check-label">
+                    <input type="checkbox" id="filterUnassigned"> Unassigned only
+                </label>
+
+                <button type="button" class="small-button secondary" id="clearFilters">Clear</button>
+
+            </div>
+
+            <div class="tickets-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Customer</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>AI</th>
+                            <th>Assigned</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketTableBody">
+                        <tr><td colspan="8">Loading tickets...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Ticket details drawer -->
+<div id="drawerOverlay" class="drawer-overlay hidden"></div>
+
+<aside id="drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+        <h2 id="drawerTitle">Ticket</h2>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Close">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+</aside>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/admin-dashboard.js"></script>
+
+</body>
+</html>

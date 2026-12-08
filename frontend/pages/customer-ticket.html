@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Details | SupportHub</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/customer-ticket.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Support<span>Hub</span></h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="customer-dashboard.html" class="nav-link">Overview</a>
+            <a href="customer-dashboard.html" class="nav-link active">My Tickets</a>
+            <a href="create-ticket.html" class="nav-link">Create Ticket</a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">Logout</button>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <a href="customer-dashboard.html" class="back-link">&larr; Back to my tickets</a>
+
+        <div id="pageError" class="notice hidden"></div>
+
+        <div id="ticketView" class="hidden">
+
+            <header class="dashboard-header">
+                <div>
+                    <h1 id="ticketTitle">Ticket</h1>
+                    <p id="ticketSubtitle"></p>
+                </div>
+            </header>
+
+            <!-- Progress -->
+            <section class="panel">
+                <h2>Progress</h2>
+                <div id="stepper" class="stepper"></div>
+                <p id="agentLine" class="muted"></p>
+            </section>
+
+            <!-- Details -->
+            <section class="panel">
+                <h2>Details</h2>
+                <dl id="detailsGrid" class="meta-grid"></dl>
+                <h3 class="sub-heading">Description</h3>
+                <div id="description" class="description-box"></div>
+            </section>
+
+            <!-- Conversation -->
+            <section class="panel">
+                <h2>Conversation</h2>
+                <div id="commentsBox"><p class="muted">Loading conversation...</p></div>
+
+                <div id="replyArea">
+                    <textarea id="replyBox" class="reply-box" placeholder="Write a message to the support team..."></textarea>
+                    <button type="button" id="sendButton" class="small-button">Send message</button>
+                </div>
+                <p id="closedNote" class="muted hidden">This ticket is closed, so new messages are disabled.</p>
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/customer-ticket.js"></script>
+
+</body>
+</html>

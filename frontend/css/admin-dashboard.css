@@ -1,0 +1,87 @@
+/* Admin dashboard additions (loaded after dashboard.css and common.css) */
+
+.admin-stats {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 15px rgba(15, 23, 42, 0.05);
+}
+
+.panel h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 40px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.bar-track {
+    background: #eef2f8;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #2563eb;
+}
+
+.bar-fill.priority-critical { background: #dc2626; }
+.bar-fill.priority-high     { background: #f97316; }
+.bar-fill.priority-medium   { background: #eab308; }
+.bar-fill.priority-low      { background: #22c55e; }
+
+.bar-count { text-align: right; font-weight: 600; color: #1e293b; }
+
+.filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.filter-bar input[type="search"],
+.filter-bar select {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+.filter-bar input[type="search"] { min-width: 240px; }
+
+.check-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #475569;
+}
+
+@media (max-width: 1100px) {
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    .breakdown-grid { grid-template-columns: 1fr; }
+}

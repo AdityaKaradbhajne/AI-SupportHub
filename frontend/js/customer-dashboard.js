@@ -105,6 +105,14 @@ tickets.forEach(function (ticket) {
 
     const row = document.createElement("tr");
 
+    // Open the ticket detail page when a row is clicked
+    row.style.cursor = "pointer";
+    row.title = "Open ticket";
+    row.addEventListener("click", function () {
+        window.location.href =
+            "customer-ticket.html?id=" + encodeURIComponent(ticket.id);
+    });
+
     const values = [
         ticket.id,
         ticket.title,

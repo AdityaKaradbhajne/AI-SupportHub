@@ -55,7 +55,7 @@ New users register as CUSTOMER. Promote a user to AGENT or ADMIN in the `users` 
 
 - [x] Authentication, roles, tickets, comments, history, attachments
 - [x] AI analysis service (rule-based)
-- [ ] Agent and admin dashboards
+- [x] Agent and admin dashboards
 - [ ] LLM integration
 - [ ] Docker Compose and CI
 - [ ] Automated tests
